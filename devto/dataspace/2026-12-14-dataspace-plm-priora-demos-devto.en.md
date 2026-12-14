@@ -27,7 +27,7 @@ All three demos can be reproduced in a static browser app (`@edgesentry/ontograp
 
 ## Demo 1: stopping a query that uses vocabulary the LLM made up
 
-When an LLM assembles the intent of a query, plausible relationship or property names that are not in the vocabulary can slip in. A graph database usually runs a Cypher query containing such names without raising an error, and often returns an empty result. The caller cannot tell whether "there is no matching data" or "the query itself was wrong".
+When an LLM assembles the intent of a query, plausible relationship or property names that are not in the vocabulary can slip in. A graph database usually runs a Cypher query containing such names without raising an error, and often returns an empty result. The caller cannot tell whether "there is no matching data" or "the query itself was wrong."
 
 Demo 1 finds the vocabulary of an externally published SAMM model from a catalog, and blocks a query that contains an item outside that vocabulary before the query executes. In the offline reproduction (Stage 1), the demo follows the `urn:samm:` identifier referenced by the instance definition (`UASL_Instance.ttl`) from a static catalog. In the container setup (Stage 2), it does the same through a local ODS L4 Discovery Service (the JSON-RPC method `findDomainApplication`).
 
@@ -112,7 +112,7 @@ The result rows include the dataset ID, the license normalized to SPDX form (`Ap
 
 ## How the Demo 3 browser version fetches, verifies and queries the live snapshot
 
-The Demo 3 browser version has two modes: "Offline Fixture (CI)", which uses committed fixtures, and "Live Public Snapshot (snapshots.edgesentry.io)", which fetches the currently published snapshot. The initial view is Offline Fixture.
+The Demo 3 browser version has two modes: "Offline Fixture (CI)," which uses committed fixtures, and "Live Public Snapshot (snapshots.edgesentry.io)," which fetches the currently published snapshot. The initial view is Offline Fixture.
 
 When you switch to Live Public Snapshot, the browser first fetches [the live pointer manifest](https://snapshots.edgesentry.io/v1/latest/manifest.json) over HTTPS. It then fetches the `manifest.json` that the pointer refers to and the Parquet files: `nodes.parquet`, `edges.parquet`, `conflicts.parquet`, `search-index.parquet` and `skipped.parquet`. Before querying, it computes SHA-256 of each fetched file with the Web Crypto API (`crypto.subtle.digest`) and compares it with the recorded digest. If the digest recorded in the pointer disagrees with `manifest.json`, or if even one file does not match, the query is not run and the result is blocked.
 

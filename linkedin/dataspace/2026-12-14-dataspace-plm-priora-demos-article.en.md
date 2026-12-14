@@ -22,7 +22,7 @@ The failure: an LLM assembling a query intent can slip in plausible relationship
 
 What stops it: the demo finds the vocabulary of an externally published SAMM model from a catalog. Before loading the Aspect Model file, it checks that the samm:Aspect declaration is unique and that the SHA-256 digest matches, because selecting a file by name alone would not notice a replaced file. Ontographia then validates the Intent against that vocabulary. An Intent with an unknown term is rejected before any Cypher is generated, and the CLI stops with an error.
 
-A short output example: a valid Intent is compiled to parameterized Cypher 25, runs on Relate and returns a result table. An Intent containing the relationship name landsAt, which is not in the vocabulary, returns the structured error "unknown relationship: landsAt".
+A short output example: a valid Intent is compiled to parameterized Cypher 25, runs on Relate and returns a result table. An Intent containing the relationship name landsAt, which is not in the vocabulary, returns the structured error "unknown relationship: landsAt."
 
 ![Demo 1: a valid Intent runs, and an Intent with an unknown term is rejected before execution](../../images/dataspace/2026-12-14-demo1-valid-vs-reject.png)
 
