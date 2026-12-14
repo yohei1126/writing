@@ -1,5 +1,5 @@
 ---
-title: "Three Deterministic Guardrails Demos with Ontographia and Priora: Unknown Terms, Cross-Org BOM Diffs and Verified Snapshots"
+title: "Three Deterministic Guardrail Demos with Ontographia and Priora: Unknown Terms, Cross-Org BOM Diffs and Verified Snapshots"
 published: false
 tags: neo4j, ontology, knowledgegraph, opensource
 canonical_url: CANONICAL_LINKEDIN_URL

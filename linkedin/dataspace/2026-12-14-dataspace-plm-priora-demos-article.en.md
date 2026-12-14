@@ -1,4 +1,4 @@
-# Three Deterministic Guardrails Demos with Ontographia and Priora: Unknown Terms, Cross-Org BOM Diffs and Verified Snapshots
+# Three Deterministic Guardrail Demos with Ontographia and Priora: Unknown Terms, Cross-Org BOM Diffs and Verified Snapshots
 
 An LLM asked to build a graph query can invent relationship names that do not exist in the data. When two organizations compare bills of materials, the same name can refer to different parts, and different names can refer to the same part. A snapshot of public data fetched from outside can be modified in transit or carry an unknown license, and the importing application still uses it without complaint. In all three cases a wrong result is passed downstream without anyone noticing.
 
