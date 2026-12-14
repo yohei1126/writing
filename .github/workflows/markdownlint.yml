@@ -15,3 +15,11 @@ jobs:
           globs: |
             **/*.md
             !node_modules/**
+  wording:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check banned phrases
+        run: python3 scripts/check_banned_phrases.py
+      - name: Self-test the wording check
+        run: python3 scripts/test_check_banned_phrases.py
