@@ -2,7 +2,8 @@
   "name": "writing",
   "private": true,
   "scripts": {
-    "lint": "markdownlint-cli2"
+    "lint": "markdownlint-cli2",
+    "check:wording": "python3 scripts/check_banned_phrases.py"
   },
   "devDependencies": {
     "markdownlint-cli2": "^0.24.0"
