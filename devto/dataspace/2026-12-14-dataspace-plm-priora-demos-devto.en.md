@@ -70,7 +70,7 @@ org-b graph (SHA-256 verified) ──┘                                        
   * a mapping table with contradictions or duplicates stops with exit 3     QuantityDifference / AbsenceDifference / UnmappedPart
 ```
 
-Two examples from the actual results. The same name is not the same part. Different names can be the same part. `Supergland` exists under the same name in both organization A and organization B. The mapping table has no entry for it, so the tool does not join the two, and reports both as `UnmappedPart`. In the other direction, organization A's `Seed Bin` and organization B's `Seed Container` have different names but are paired in the mapping table, so the tool detects the quantity difference (`1` and `2`) as a `QuantityDifference`. If the mapping table itself contains contradictions or duplicates, the run stops with exit code 3 (a validation or input error such as an inconsistent mapping) before the comparison starts.
+Two examples from the actual results. The same name is not always the same part, and different names can refer to the same part. `Supergland` exists under the same name in both organization A and organization B. The mapping table has no entry for it, so the tool does not join the two, and reports both as `UnmappedPart`. In the other direction, organization A's `Seed Bin` and organization B's `Seed Container` have different names but are paired in the mapping table, so the tool detects the quantity difference (`1` and `2`) as a `QuantityDifference`. If the mapping table itself contains contradictions or duplicates, the run stops with exit code 3 (a validation or input error such as an inconsistent mapping) before the comparison starts.
 
 The CLI (`npm run ods:bom-check:two-org -- --comparison org-a-vs-org-b`) and the browser version share the same JavaScript engine (`cross-org-core.mjs`). Each absence difference (`AbsenceDifference`), quantity difference (`QuantityDifference`) and unmapped part (`UnmappedPart`) comes back with the mapping table row number, the source file paths in both organizations, and the Cypher that was executed.
 
@@ -92,7 +92,7 @@ Demo 3 fetches a Priora-published snapshot of robotics assets (metadata of publi
 [1. Catalog search] "SO-101" ──▶ so101-public (no match: no guessing, stop with exit 2)
        │
 [2. Acceptance check] SHA-256 of the pointer, manifest.json and every *.parquet, via Web Crypto
-       │            └── a single changed byte blocks the query result (reproducible with Simulate tamper)
+       │            └── any digest mismatch blocks the query result
        ▼
 [3. Return with provenance] priora query result (Dataset ID / SPDX License / Asserting Source / Unresolved Conflicts)
 ```
@@ -102,8 +102,6 @@ The result rows include the dataset ID, the license normalized to SPDX form (`Ap
 ![Demo 3: live public snapshot fetched, Web Crypto verification passed, and the in-browser Parquet query result](https://raw.githubusercontent.com/yohei1126/writing/main/images/dataspace/2026-12-14-demo3-verified-results.png)
 
 *Figure 3: Demo 3 verifying a live public snapshot via Web Crypto SHA-256 and querying the Parquet files in the browser with provenance.*
-
-In the browser version, enabling "Simulate tamper" reproduces a state where the fetched `nodes.parquet` is modified by one byte in memory. The SHA-256 no longer matches, so the query does not run and no result is shown.
 
 ### Exit codes used in the demos
 
@@ -124,7 +122,7 @@ In Offline Fixture mode, the browser runs the catalog search and the checksum ve
 
 ## How to try the three demos in the browser and the CLI
 
-Open the [Ontographia & Priora — Deterministic Guardrails Demo](https://demo.edgesentry.io/ods/). In Demo 1, run the valid Intent and then the Intent with an unknown term, and compare how they are rejected. In Demo 2, switch between Stage 1 and Stage 2 and confirm that `Supergland` remains as an `UnmappedPart`. In Demo 3, switch to Live Public Snapshot to see the fetch, the verification and the in-browser query results, and enable Simulate tamper to confirm that the result is blocked.
+Open the [Ontographia & Priora — Deterministic Guardrails Demo](https://demo.edgesentry.io/ods/). In Demo 1, run the valid Intent and then the Intent with an unknown term, and compare how they are rejected. In Demo 2, switch between Stage 1 and Stage 2 and confirm that `Supergland` remains as an `UnmappedPart`. In Demo 3, switch to Live Public Snapshot to see the fetch, the verification and the in-browser query results, and enable Simulate tamper to modify the fetched `nodes.parquet` by one byte in memory and confirm that the SHA-256 check fails and the result is blocked.
 
 To try your own Intents or a connection to a local ODS L4 Discovery Service container (Stage 2), clone [plm-relate-ontographia-demo](https://github.com/edgesentry/plm-relate-ontographia-demo) and run the CLI scripts below. The steps are in `ods/README.md` of that repository.
 
