@@ -5,7 +5,7 @@ tags: neo4j, ontology, knowledgegraph, opensource
 canonical_url: CANONICAL_LINKEDIN_URL
 ---
 
-An LLM asked to build a graph query can invent relationship names that do not exist in the data. When two organizations compare bills of materials, the same name can refer to different parts, and different names can refer to the same part. A snapshot of public data fetched from outside can be modified in transit or carry an unknown license, and the importing application still uses it without complaint. In all three cases a wrong result is passed downstream without anyone noticing.
+LLMs generating graph queries can invent relationships that do not exist in the schema. When two organizations compare bills of materials, the same name can refer to different parts, and different names can refer to the same part. A snapshot of public data fetched from outside can be modified in transit or carry an unknown license, and the importing application still uses it without complaint. In all three cases a wrong result is passed downstream without anyone noticing.
 
 For these three problems I built three demos that stop the problematic input deterministically, before execution. They combine two open-source tools developed by EdgeSentry, [Ontographia](https://github.com/edgesentry/ontographia) and [Priora](https://github.com/edgesentry/priora). There is a browser demo, [Ontographia & Priora — Deterministic Guardrails Demo](https://demo.edgesentry.io/ods/), and a CLI that reproduces the same processing locally ([plm-relate-ontographia-demo](https://github.com/edgesentry/plm-relate-ontographia-demo)).
 
@@ -19,7 +19,7 @@ This video walks through all three demos:
 
 Ontographia and Priora are independent open-source tools developed by EdgeSentry, designed to work alongside Open Data Spaces and Lean PLM concepts. They are not official tools of either. They are meant to be used with public specifications such as SAMM (the Semantic Aspect Meta Model) and OWL/Turtle, and with the ideas organized around them.
 
-- **Ontographia** loads an ontology and checks an Intent JSON, the structured data that an LLM or a caller outputs to say what it wants to query, against that ontology. It compiles the Intent into parameterized Cypher 25. The LLM never writes raw Cypher. An Intent that contains vocabulary missing from the ontology is rejected before compilation.
+- **Ontographia** loads an ontology and checks an Intent JSON, the structured data that an LLM or a caller outputs to say what it wants to query, against that ontology. The LLM produces only the Intent JSON. Ontographia checks its vocabulary, types and relationships against the ontology and compiles it deterministically into parameterized Cypher 25; the LLM never writes raw Cypher. An Intent that contains vocabulary missing from the ontology is rejected before compilation.
 - **Priora** is a local CLI that queries a snapshot (a manifest plus Parquet files) collected from public metadata, without running a graph server. Each result row carries the source URL that asserted the relationship, together with any unresolved conflicts.
 
 Graph queries run on Relate, Neo4j's lightweight embedded graph database, which is open source. Relate also ships a WebAssembly build, so the same Cypher runs in a browser tab and in the CLI with no server. For details, see the [Relate site](https://relatedb.ai/) and the [GitHub repository](https://github.com/relatedb/relate).
@@ -76,6 +76,8 @@ The CLI (`npm run ods:bom-check:two-org -- --comparison org-a-vs-org-b`) and the
 ![Demo 2, Stage 2: result of comparing the BOM/BOP of two organizations](https://raw.githubusercontent.com/yohei1126/zenn/main/images/2026-12-14-demo2-two-org-diff.png)
 
 With this method, the databases of the two organizations do not need to be reshaped into one format. Stating the mapping table for the area where they collaborate is enough to extract differences mechanically. The tool's output stops at the fact and the evidence of where the two organizations' documents disagree. Which document is correct is decided by people and business processes.
+
+The contrast between the two results matters. Supergland shows that the same name is not the same part (`UnmappedPart`), and Seed Bin / Seed Container shows that different names can be the same part (`QuantityDifference`). Naive name matching fails in both directions.
 
 ## Demo 3: using an external public snapshot without checking it
 
@@ -136,7 +138,10 @@ To use the same mechanism with your own ontology or public data, start from the 
 
 ## Links
 
-- Japanese original on Zenn: [LLMの存在しない語彙・組織間の部品名ずれ・改ざんされた公開データを実行前に止める](https://zenn.dev/yohei/articles/2026-12-14-dataspace-plm-priora-demos)
-- Demo video: <https://youtu.be/crKrPXSYfd8>
+- Ontographia repository: <https://github.com/edgesentry/ontographia>
+- Ontographia documentation: <https://edgesentry.github.io/ontographia/>
+- Priora repository: <https://github.com/edgesentry/priora>
+- Demo repository (CLI): <https://github.com/edgesentry/plm-relate-ontographia-demo>
 - Browser demo: <https://demo.edgesentry.io/ods/>
-- CLI demo repository: <https://github.com/edgesentry/plm-relate-ontographia-demo>
+- Demo video: <https://youtu.be/crKrPXSYfd8>
+- Zenn article (Japanese original): [LLMの存在しない語彙・組織間の部品名ずれ・改ざんされた公開データを実行前に止める](https://zenn.dev/yohei/articles/2026-12-14-dataspace-plm-priora-demos)

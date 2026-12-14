@@ -1,105 +1,71 @@
 # Three Deterministic Guardrail Demos with Ontographia and Priora: Unknown Terms, Cross-Org BOM Diffs and Verified Snapshots
 
-An LLM asked to build a graph query can invent relationship names that do not exist in the data. When two organizations compare bills of materials, the same name can refer to different parts, and different names can refer to the same part. A snapshot of public data fetched from outside can be modified in transit or carry an unknown license, and the importing application still uses it without complaint. In all three cases a wrong result is passed downstream without anyone noticing.
+Three deterministic checks that stop hallucinated vocabulary, BOM name-matching mistakes and unverified snapshots before execution, so a wrong result is not passed downstream unnoticed.
 
-For these three problems I built three demos that stop the problematic input deterministically, before execution. They combine two open-source tools developed by EdgeSentry, [Ontographia](https://github.com/edgesentry/ontographia) and [Priora](https://github.com/edgesentry/priora). There is a browser demo, [Ontographia & Priora — Deterministic Guardrails Demo](https://demo.edgesentry.io/ods/), and a CLI that reproduces the same processing locally ([plm-relate-ontographia-demo](https://github.com/edgesentry/plm-relate-ontographia-demo)).
+LLMs generating graph queries can invent relationships that do not exist in the schema. When two organizations compare bills of materials, the same name can refer to different parts, and different names can refer to the same part. A snapshot of public data fetched from outside can be modified in transit or carry an unknown license, and the importing application still uses it without complaint.
 
-This video walks through all three demos:
+I built one demo for each problem. They combine two open-source tools developed by EdgeSentry, [Ontographia](https://github.com/edgesentry/ontographia) and [Priora](https://github.com/edgesentry/priora). There is a browser demo, [Ontographia & Priora — Deterministic Guardrails Demo](https://demo.edgesentry.io/ods/), and a CLI that reproduces the same processing locally ([plm-relate-ontographia-demo](https://github.com/edgesentry/plm-relate-ontographia-demo)). This video walks through all three:
 
 https://youtu.be/crKrPXSYfd8
 
-## What the demos assume, and what the two tools do
+[LINK TO ENGLISH ARTICLE 1] (Japanese original: [知識グラフの制約から読み解く日独の産業データ空間](https://zenn.dev/yohei/articles/2026-12-13-jp-de-dataspace-lean-plm-culture)) covers the design these demos implement: an ontology acting as a constraint at the boundary between companies or processes. It also explains Open Data Spaces (the data space initiative of Japan's IPA) and Lean PLM (a lightweight PLM concept from the Japanese consortium IVI). This article stays with what is stopped and what is returned.
 
-[LINK TO ENGLISH ARTICLE 1] (Japanese original: [知識グラフの制約から読み解く日独の産業データ空間](https://zenn.dev/yohei/articles/2026-12-13-jp-de-dataspace-lean-plm-culture)) covers the design these demos implement: an ontology acting as a constraint at the boundary between companies or processes, so that flexibility inside and strictness at the boundary can coexist. It also explains Open Data Spaces (the data space initiative of Japan's IPA) and Lean PLM (a lightweight PLM concept from the Japanese consortium IVI). This article stays with what is stopped and what is returned when that design is implemented.
+## What each tool does
 
-Ontographia and Priora are independent open-source tools developed by EdgeSentry, designed to work alongside Open Data Spaces and Lean PLM concepts. They are not official tools of either. They are meant to be used with public specifications such as SAMM (the Semantic Aspect Meta Model) and OWL/Turtle, and with the ideas organized around them.
+Ontographia and Priora are independent open-source tools developed by EdgeSentry, designed to work alongside Open Data Spaces and Lean PLM concepts. They are not official tools of either.
 
-- Ontographia loads an ontology and checks an Intent JSON, the structured data that an LLM or a caller outputs to say what it wants to query, against that ontology. It compiles the Intent into parameterized Cypher 25. The LLM never writes raw Cypher. An Intent that contains vocabulary missing from the ontology is rejected before compilation.
-- Priora is a local CLI that queries a snapshot (a manifest plus Parquet files) collected from public metadata, without running a graph server. Each result row carries the source URL that asserted the relationship, together with any unresolved conflicts.
+- Ontographia owns the boundary on the query side. The LLM produces only an Intent JSON, the structured data that says what to query. Ontographia checks the vocabulary, types and relationships in that Intent against the ontology, and compiles it deterministically into parameterized Cypher 25. The LLM never writes raw Cypher.
+- Priora is a local CLI that queries a snapshot of metadata collected from public sources, without running a graph server. Each result row carries the source URL that asserted the relationship, together with any unresolved conflicts.
+- Relate, Neo4j's lightweight embedded graph database, runs the queries. It is open source and ships a WebAssembly build, so the same Cypher runs in a browser tab and in the CLI with no server. See the [Relate site](https://relatedb.ai/) and its [GitHub repository](https://github.com/relatedb/relate).
 
-Graph queries run on Relate, Neo4j's lightweight embedded graph database, which is open source. Relate also ships a WebAssembly build, so the same Cypher runs in a browser tab and in the CLI with no server. For details, see the [Relate site](https://relatedb.ai/) and the [GitHub repository](https://github.com/relatedb/relate).
+## Demo 1: a query that uses vocabulary the LLM made up
 
-All three demos can be reproduced in a static browser app (@edgesentry/ontographia-wasm with a lazily loaded @relate/relate-wasm) and in the local CLI. The browser version of Demo 3 has a mode that uses committed fixtures. It also has a mode that fetches the currently published snapshot directly from https://snapshots.edgesentry.io and verifies it.
+The failure: an LLM assembling a query intent can slip in plausible relationship or property names that are not in the vocabulary. A graph database usually runs such a query without an error and often returns an empty result. The caller cannot tell whether there is no matching data or the query itself was wrong.
 
-## Demo 1: stopping a query that uses vocabulary the LLM made up
+What stops it: the demo finds the vocabulary of an externally published SAMM model from a catalog. Before loading the Aspect Model file, it checks that the samm:Aspect declaration is unique and that the SHA-256 digest matches, because selecting a file by name alone would not notice a replaced file. Ontographia then validates the Intent against that vocabulary. An Intent with an unknown term is rejected before any Cypher is generated, and the CLI stops with exit code 3, which means a validation or input error.
 
-When an LLM assembles the intent of a query, plausible relationship or property names that are not in the vocabulary can slip in. A graph database usually runs a Cypher query containing such names without raising an error, and often returns an empty result. The caller cannot tell whether "there is no matching data" or "the query itself was wrong".
-
-Demo 1 finds the vocabulary of an externally published SAMM model from a catalog, and blocks a query that contains an item outside that vocabulary before the query executes. In the offline reproduction (Stage 1), the demo follows the urn:samm: identifier referenced by the instance definition (UASL_Instance.ttl) from a static catalog. In the container setup (Stage 2), it does the same through a local ODS L4 Discovery Service (the JSON-RPC method findDomainApplication).
-
-The Aspect Model it reaches (UASL_AspectModel.ttl) is not selected by file name. The demo checks that the a samm:Aspect declaration is unique and that the SHA-256 digest matches, and only then loads the file into Ontographia's SAMM adapter. Selecting by file name alone would not notice a different file with the same name, or a replaced file.
-
-The flow has three steps. First, the catalog or Discovery Service leads from the service URI, through dcterms:conformsTo, to the identifier urn:samm:com.uasl.service:1.2.0#UaslService. Second, the Aspect Model file UASL_AspectModel.ttl is checked by SHA-256 and loaded into Ontographia's SAMM adapter. Third, the Intent JSON is validated and compiled.
-
-A valid Intent is compiled into parameterized Cypher 25, executed on Relate, and returns a result table. An Intent that contains the relationship name landsAt, which is not in the vocabulary, is rejected before any Cypher is generated, with the structured error unknown relationship: landsAt. The CLI stops with exit code 3 (a validation or input error such as a vocabulary mismatch).
+A short output example: a valid Intent is compiled to parameterized Cypher 25, runs on Relate and returns a result table. An Intent containing the relationship name landsAt, which is not in the vocabulary, returns the structured error "unknown relationship: landsAt".
 
 [Figure: 2026-12-14-demo1-valid-vs-reject.png - Demo 1: a valid Intent runs, and an Intent with an unknown term is rejected before execution]
 
-The demo rejects the unknown term before execution and returns which word is missing from the vocabulary, so the caller can tell an empty result from a wrong query. A layer like this on the side that receives LLM output lets you check query safety separately from the connection specifications of a data space.
+Because the error names the missing word, the caller can tell an empty result from a wrong query. A layer like this on the side that receives LLM output lets you check query safety separately from the connection specifications of a data space.
 
-## Demo 2: wrong joins when bills of materials from two organizations are matched by name
+## Demo 2: bills of materials from two organizations matched by name
 
-When organization A and organization B each manage a bill of materials for the same product, one part can carry different names, and different parts can carry the same name. Joining automatically on part-name matches leads to a missed difference in the first case and a wrong join in the second. Neither raises an error, and both contaminate downstream data.
+The failure: when organization A and organization B each manage a bill of materials for the same product, one part can carry different names, and different parts can carry the same name. Joining automatically on part-name matches misses a difference in the first case and makes a wrong join in the second. Neither raises an error, and both contaminate downstream data.
 
-Demo 2 applies the same deterministic Ontographia query as Demo 1 to PLM data built from the public documentation of [FarmBot Genesis v1.7](https://github.com/FarmBot-Docs/farmbot-genesis). In Stage 1, the demo verifies the SHA-256 of the graph, the part provenance and the export files of a single organization (org-a-farmbot). It then runs the consistency rules (R1 to R9) across the EBOM, the assembly procedure (BOP) and the packing list.
+What stops it: the demo uses PLM data built from the public documentation of [FarmBot Genesis v1.7](https://github.com/FarmBot-Docs/farmbot-genesis). Organization B (org-b-farmbot) has deliberate differences in specifications and quantities. The two organizations are compared only through an explicit part mapping table with 148 entries. There is no automatic join by part-name match, and the name-based inference rule used within one organization is not applied across organizations. A mapping table with contradictions or duplicates stops the run with exit code 3 before the comparison starts.
 
-In Stage 2, I prepared organization B (org-b-farmbot), with deliberate differences in specifications and quantities, and compared the two organizations through an explicit part mapping table (org-a-to-org-b.parts.json). Across organizations, there is no automatic join by part-name match. The name-based inference rule that is used within a single organization (R6) is also not applied between organizations.
-
-The flow: the org-a graph and the org-b graph are each verified by SHA-256. The mapping table org-a-to-org-b.parts.json, with 148 entries, joins them into a derived graph of 458 nodes and 308 edges. From that graph the tool reports QuantityDifference, AbsenceDifference and UnmappedPart. The name-based inference rule R6 is not applied across organizations, and a mapping table with contradictions or duplicates stops with exit code 3.
-
-Two examples from the actual results. Supergland exists under the same name in both organization A and organization B. The mapping table has no entry for it, so the tool does not join the two, and reports both as UnmappedPart. In the other direction, organization A's Seed Bin and organization B's Seed Container have different names but are paired in the mapping table, so the tool detects the quantity difference (1 and 2) as a QuantityDifference. If the mapping table itself contains contradictions or duplicates, the run stops with exit code 3 (a validation or input error such as an inconsistent mapping) before the comparison starts.
-
-The CLI (npm run ods:bom-check:two-org -- --comparison org-a-vs-org-b) and the browser version share the same JavaScript engine (cross-org-core.mjs). Each absence difference (AbsenceDifference), quantity difference (QuantityDifference) and unmapped part (UnmappedPart) comes back with the mapping table row number, the source file paths in both organizations, and the Cypher that was executed.
+A short output example: the comparison reports QuantityDifference, AbsenceDifference and UnmappedPart, each with the mapping table row number, the source file paths in both organizations and the Cypher that was executed. The contrast between two results shows why naive name matching fails in both directions. Supergland exists under the same name in both organizations but has no mapping entry, so the tool does not join the two and reports both as UnmappedPart: the same name is not the same part. Organization A's Seed Bin and organization B's Seed Container have different names but are paired in the mapping table, so the tool reports their quantities (1 and 2) as a QuantityDifference: different names can be the same part.
 
 [Figure: 2026-12-14-demo2-two-org-diff.png - Demo 2, Stage 2: result of comparing the BOM/BOP of two organizations]
 
-With this method, the databases of the two organizations do not need to be reshaped into one format. Stating the mapping table for the area where they collaborate is enough to extract differences mechanically. The tool's output stops at the fact and the evidence of where the two organizations' documents disagree. Which document is correct is decided by people and business processes.
+The two organizations' databases do not need to be reshaped into one format. Stating the mapping table for the area where they collaborate is enough to extract differences mechanically. The tool stops at detecting where the documents disagree and showing the evidence. Which document is correct is decided by people and business processes.
 
-## Demo 3: using an external public snapshot without checking it
+## Demo 3: an external public snapshot used without checking it
 
-When you fetch a snapshot of public-dataset metadata from outside, the importing side has to check whether a file was modified in transit, whether the license permits reuse, and whether sources make conflicting claims. If you receive only the query result, none of that evidence stays with you.
+The failure: when you fetch a snapshot of public-dataset metadata from outside, the importing side has to check whether a file was modified in transit, whether the license permits reuse, and whether sources make conflicting claims. If you receive only the query result, none of that evidence stays with you.
 
-Demo 3 fetches a Priora-published snapshot of robotics assets (metadata of public SO-101 datasets) directly from the browser over HTTPS, runs it through an acceptance check, and then queries it with provenance. If the catalog has no matching snapshot, the demo does not guess at a nearby candidate. It stops with exit code 2 (no matching snapshot).
+What stops it: the demo fetches a Priora-published snapshot of robotics assets (metadata of public SO-101 datasets) over HTTPS, computes SHA-256 of each fetched file and compares it with the recorded digest. If even one file does not match, the query does not run and no result is shown. If the catalog has no matching snapshot, the demo does not guess at a nearby candidate and stops with exit code 2.
 
-The flow has three steps. First, a catalog search for "SO-101" finds so101-public. If nothing matches, the demo does not guess and stops with exit code 2. Second, the acceptance check verifies the SHA-256 of the pointer, manifest.json and every Parquet file with Web Crypto. A single changed byte blocks the query result, which you can reproduce with Simulate tamper. Third, the priora query result is returned with Dataset ID, SPDX License, Asserting Source and Unresolved Conflicts.
-
-The result rows include the dataset ID, the license normalized to SPDX form (Apache-2.0, or NOASSERTION when no license is stated), the URL of the source that asserted the relationship (asserting_source), and the IDs of unresolved conflicts (unresolved_conflict_ids, or none). Unresolved conflicts are returned with the result instead of being hidden. Downstream users and agents can then decide whether the data is usable as is, or whether a person should look at the conflict.
+A short output example: a verified query returns each row with the dataset ID, the license normalized to SPDX form (or NOASSERTION when none is stated), the URL of the source that asserted the relationship (asserting_source) and the IDs of unresolved conflicts, or none. Unresolved conflicts are returned with the result instead of being hidden, so downstream users and agents can decide whether the data is usable as is or whether a person should look at the conflict.
 
 [Figure: 2026-12-14-demo3-verified-results.png - Demo 3: live public snapshot fetched, Web Crypto verification passed, and the in-browser Parquet query result]
 
-In the browser version, enabling "Simulate tamper" reproduces a state where the fetched nodes.parquet is modified by one byte in memory. The SHA-256 no longer matches, so the query does not run and no result is shown.
+The browser version has two modes. Offline Fixture (CI), the initial view, uses committed fixtures, so results are reproducible without an external network while the checksum gate still runs every time. Live Public Snapshot fetches the currently published snapshot from snapshots.edgesentry.io, verifies it with the Web Crypto API and queries the Parquet files in browser memory. The displayed table is therefore a query over the fetched and verified data, not a build-time artifact. Enabling "Simulate tamper" modifies the fetched nodes.parquet by one byte in memory, the SHA-256 no longer matches, and the result is blocked.
 
-### Exit codes used in the demos
+## How to try the demos
 
-Exit code 2 means that the catalog has no matching snapshot (Demo 3). Exit code 3 means a validation or input error such as a vocabulary mismatch or an inconsistent mapping (Demo 1 and Demo 2).
+In the [browser demo](https://demo.edgesentry.io/ods/), run the valid Intent and then the Intent with an unknown term in Demo 1 and compare the rejection. In Demo 2, switch between Stage 1 and Stage 2 and confirm that Supergland remains as an UnmappedPart. In Demo 3, switch to Live Public Snapshot to see the fetch, the verification and the in-browser query, then enable Simulate tamper to confirm that the result is blocked.
 
-## How the Demo 3 browser version fetches, verifies and queries the live snapshot
-
-The Demo 3 browser version has two modes: "Offline Fixture (CI)", which uses committed fixtures, and "Live Public Snapshot (snapshots.edgesentry.io)", which fetches the currently published snapshot. The initial view is Offline Fixture.
-
-When you switch to Live Public Snapshot, the browser first fetches the pointer at https://snapshots.edgesentry.io/v1/latest/manifest.json over HTTPS. It then fetches the manifest.json that the pointer refers to and the Parquet files: nodes.parquet, edges.parquet, conflicts.parquet, search-index.parquet and skipped.parquet. Before querying, it computes SHA-256 of each fetched file with the Web Crypto API (crypto.subtle.digest) and compares it with the recorded digest. If the digest recorded in the pointer disagrees with manifest.json, or if even one file does not match, the query is not run and the result is blocked.
-
-Parquet files that pass verification are queried directly in browser memory. The displayed result table is therefore the result of querying the fetched and verified snapshot in the browser, and it is not an artifact generated at build time. Each row of the table shows asserting_source, unresolved conflicts and the license normalized to SPDX form.
-
-In Offline Fixture mode, the browser runs the catalog search and the checksum verification every time, and the result table shows a JSON artifact that the real priora generated at build time. This keeps the result deterministic and reproducible in CI and offline environments that cannot use an external network, while the browser-side tamper detection gate (including Simulate tamper) still runs every time. A CI test confirms that this artifact keeps matching the output of the CLI command ods:priora-query --query SO-101 --json.
-
-## How to try the three demos in the browser and the CLI
-
-Open the [Ontographia & Priora — Deterministic Guardrails Demo](https://demo.edgesentry.io/ods/). In Demo 1, run the valid Intent and then the Intent with an unknown term, and compare how they are rejected. In Demo 2, switch between Stage 1 and Stage 2 and confirm that Supergland remains as an UnmappedPart. In Demo 3, switch to Live Public Snapshot to see the fetch, the verification and the in-browser query results, and enable Simulate tamper to confirm that the result is blocked.
-
-To try your own Intents or a connection to a Discovery Service locally, clone [plm-relate-ontographia-demo](https://github.com/edgesentry/plm-relate-ontographia-demo) and run the CLI scripts below. The steps are in ods/README.md of that repository.
-
-Demo 1 (query against SAMM vocabulary, and rejection of unknown terms): npm run ods:samm-query
-
-Demo 2 (two-organization bill of materials comparison): npm run ods:bom-check:two-org -- --comparison org-a-vs-org-b
-
-Demo 3 (snapshot verification and query with provenance): npm run ods:priora-query -- --query SO-101 --json
-
-To use the same mechanism with your own ontology or public data, start from the [Ontographia](https://github.com/edgesentry/ontographia) and [Priora](https://github.com/edgesentry/priora) repositories. Ontographia documentation is at https://edgesentry.github.io/ontographia/.
+To try your own Intents or a connection to a Discovery Service locally, clone [plm-relate-ontographia-demo](https://github.com/edgesentry/plm-relate-ontographia-demo) and follow ods/README.md; the CLI covers all three demos. To use the same mechanism with your own ontology or public data, start from the Ontographia and Priora repositories below.
 
 ## Links
 
-- Japanese original on Zenn: [LLMの存在しない語彙・組織間の部品名ずれ・改ざんされた公開データを実行前に止める](https://zenn.dev/yohei/articles/2026-12-14-dataspace-plm-priora-demos)
-- Demo video: https://youtu.be/crKrPXSYfd8
+- Ontographia repository: https://github.com/edgesentry/ontographia
+- Ontographia documentation: https://edgesentry.github.io/ontographia/
+- Priora repository: https://github.com/edgesentry/priora
+- Demo repository (CLI): https://github.com/edgesentry/plm-relate-ontographia-demo
 - Browser demo: https://demo.edgesentry.io/ods/
-- CLI demo repository: https://github.com/edgesentry/plm-relate-ontographia-demo
+- Demo video: https://youtu.be/crKrPXSYfd8
+- Zenn article (Japanese original): [LLMの存在しない語彙・組織間の部品名ずれ・改ざんされた公開データを実行前に止める](https://zenn.dev/yohei/articles/2026-12-14-dataspace-plm-priora-demos)
