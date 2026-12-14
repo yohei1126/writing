@@ -1,0 +1,88 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 470" width="760" height="470" role="img" aria-labelledby="title desc">
+  <title id="title">Two-Layer OWA and CWA Structure at the Boundary</title>
+  <desc id="desc">Separation of responsibilities between the OWA side (allowing meaning extension) and the CWA side (deterministic validation with audit evidence), comparing IPA ODS DPQM, Catena-X SAMM/SHACL, and Ontographia</desc>
+  <defs>
+    <style>
+      .bg { fill: #ffffff; stroke: #cbd5e1; stroke-width: 1.5; }
+      .title { font: 700 18.5px "Helvetica Neue", Arial, sans-serif; fill: #0f172a; }
+      .subtitle { font: 400 13px "Helvetica Neue", Arial, sans-serif; fill: #475569; }
+      .panel-owa { fill: #f0fdfa; stroke: #14b8a6; stroke-width: 1.5; }
+      .panel-cwa { fill: #eff6ff; stroke: #3b82f6; stroke-width: 1.5; }
+      .panel-gate { fill: #fffbeb; stroke: #d97706; stroke-width: 2; }
+      .hdr-owa { font: 700 15px "Helvetica Neue", Arial, sans-serif; fill: #0f766e; }
+      .hdr-cwa { font: 700 15px "Helvetica Neue", Arial, sans-serif; fill: #1d4ed8; }
+      .hdr-gate { font: 700 14.5px "Helvetica Neue", Arial, sans-serif; fill: #92400e; }
+      .card { fill: #ffffff; stroke: #cbd5e1; stroke-width: 1; }
+      .card-t { font: 700 12px "Helvetica Neue", Arial, sans-serif; fill: #0f172a; }
+      .card-b { font: 400 11.5px "Helvetica Neue", Arial, sans-serif; fill: #334155; }
+      .gate-b { font: 400 11px "Helvetica Neue", Arial, sans-serif; fill: #78350f; }
+      .arrow { stroke: #475569; stroke-width: 2; fill: none; }
+    </style>
+    <marker id="arr" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+      <polygon points="0 0, 8 3, 0 6" fill="#475569"/>
+    </marker>
+  </defs>
+
+  <rect x="4" y="4" width="752" height="462" rx="12" class="bg"/>
+  <text x="24" y="38" class="title">OWA (Meaning Extension) and CWA (Deterministic Validation) at the Boundary</text>
+  <text x="24" y="60" class="subtitle">Preserve internal diversity while machine-validating schemas and usage policies at org/system boundaries</text>
+
+  <!-- Left Panel: OWA -->
+  <rect x="24" y="78" width="262" height="366" rx="10" class="panel-owa"/>
+  <text x="38" y="106" class="hdr-owa">Inner Semantic Layer: OWA</text>
+  <text x="38" y="126" class="card-b">Unstated &#x2260; false; allows extension</text>
+
+  <rect x="36" y="142" width="238" height="86" rx="6" class="card"/>
+  <text x="48" y="164" class="card-t">ODS (DPQM): Ontology Product</text>
+  <text x="48" y="186" class="card-b">&#x2022; Updates regulatory/quality meaning</text>
+  <text x="48" y="206" class="card-b">&#x2022; Designed for cross-industry terms</text>
+
+  <rect x="36" y="240" width="238" height="86" rx="6" class="card"/>
+  <text x="48" y="262" class="card-t">IVI Lean PLM: 20% Competitive Zone</text>
+  <text x="48" y="284" class="card-b">&#x2022; Shop-floor suriawase &amp; jig settings</text>
+  <text x="48" y="304" class="card-b">&#x2022; Kept internal, not 100% uniform</text>
+
+  <rect x="36" y="338" width="238" height="86" rx="6" class="card"/>
+  <text x="48" y="360" class="card-t">LLM Intent Extraction</text>
+  <text x="48" y="382" class="card-b">&#x2022; Accepts varied natural-language queries</text>
+  <text x="48" y="402" class="card-b">&#x2022; Direct execution risks unknown terms</text>
+
+  <!-- Middle Gate: Deterministic Boundary -->
+  <rect x="304" y="120" width="152" height="278" rx="10" class="panel-gate"/>
+  <text x="380" y="150" text-anchor="middle" class="hdr-gate">Boundary Guardrail</text>
+  <text x="380" y="172" text-anchor="middle" class="gate-b">Ontology as Constraint</text>
+  <line x1="320" y1="186" x2="440" y2="186" stroke="#f59e0b" stroke-width="1.2"/>
+  <text x="380" y="212" text-anchor="middle" class="card-t">1. Schema Check</text>
+  <text x="380" y="232" text-anchor="middle" class="gate-b">Blocks unknown terms</text>
+  <text x="380" y="250" text-anchor="middle" class="gate-b">and type mismatches</text>
+  <text x="380" y="282" text-anchor="middle" class="card-t">2. Contract &amp; Policy</text>
+  <text x="380" y="302" text-anchor="middle" class="gate-b">Machine-readable rules</text>
+  <text x="380" y="320" text-anchor="middle" class="gate-b">for purpose &amp; expiry</text>
+  <text x="380" y="352" text-anchor="middle" class="card-t">3. Audit &amp; Lineage</text>
+  <text x="380" y="372" text-anchor="middle" class="gate-b">Only verified data</text>
+  <text x="380" y="390" text-anchor="middle" class="gate-b">crosses the boundary</text>
+
+  <!-- Right Panel: CWA -->
+  <rect x="474" y="78" width="262" height="366" rx="10" class="panel-cwa"/>
+  <text x="488" y="106" class="hdr-cwa">Boundary Execution Layer: CWA</text>
+  <text x="488" y="126" class="card-b">Undefined = error; strict validation</text>
+
+  <rect x="486" y="142" width="238" height="86" rx="6" class="card"/>
+  <text x="498" y="164" class="card-t">ODS (DPQM): Data Product</text>
+  <text x="498" y="186" class="card-b">&#x2022; Selective CWA rejects missing fields</text>
+  <text x="498" y="206" class="card-b">&#x2022; Keeps long-lived asset structure intact</text>
+
+  <rect x="486" y="240" width="238" height="86" rx="6" class="card"/>
+  <text x="498" y="262" class="card-t">Catena-X / SAMM + SHACL</text>
+  <text x="498" y="284" class="card-b">&#x2022; Validates RDF Aspect Models</text>
+  <text x="498" y="304" class="card-b">&#x2022; Fixes shared data specs at boundary</text>
+
+  <rect x="486" y="338" width="238" height="86" rx="6" class="card"/>
+  <text x="498" y="360" class="card-t">Ontographia: Deterministic Pipeline</text>
+  <text x="498" y="382" class="card-b">&#x2022; Validates Intent against ontology</text>
+  <text x="498" y="402" class="card-b">&#x2022; Compiles parameterized Cypher only</text>
+
+  <!-- Arrows -->
+  <line x1="286" y1="260" x2="302" y2="260" class="arrow" marker-end="url(#arr)"/>
+  <line x1="456" y1="260" x2="472" y2="260" class="arrow" marker-end="url(#arr)"/>
+</svg>

@@ -1,0 +1,130 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 590" width="760" height="590" role="img" aria-labelledby="title desc">
+  <title id="title">German and Japanese Industrial Data Space and PLM Architecture Map</title>
+  <desc id="desc">Correspondence map showing how the European/German Catena-X / Manufacturing-X / Factory-X stack interoperates with Japan's Open Data Spaces (ODS) and IVI Lean PLM across intermediate layers</desc>
+  <defs>
+    <style>
+      .bg { fill: #ffffff; stroke: #cbd5e1; stroke-width: 1.5; }
+      .title { font: 700 19px "Helvetica Neue", Arial, sans-serif; fill: #0f172a; }
+      .subtitle { font: 400 13px "Helvetica Neue", Arial, sans-serif; fill: #475569; }
+      .col-de-hdr { fill: #1e3a8a; }
+      .col-jp-hdr { fill: #115e59; }
+      .col-mid-hdr { fill: #92400e; }
+      .hdr-txt { font: 700 12.8px "Helvetica Neue", Arial, sans-serif; fill: #ffffff; }
+      .hdr-sub { font: 400 11px "Helvetica Neue", Arial, sans-serif; fill: #e2e8f0; }
+      .box-de { fill: #eff6ff; stroke: #93c5fd; stroke-width: 1.2; }
+      .box-jp { fill: #f0fdfa; stroke: #5eead4; stroke-width: 1.2; }
+      .box-mid { fill: #fffbeb; stroke: #fcd34d; stroke-width: 1.5; }
+      .box-title { font: 700 13.5px "Helvetica Neue", Arial, sans-serif; fill: #0f172a; }
+      .box-body { font: 400 11.5px "Helvetica Neue", Arial, sans-serif; fill: #334155; }
+      .tag { font: 600 11.2px "Helvetica Neue", Arial, sans-serif; fill: #475569; }
+      .arrow-accent { stroke: #b45309; stroke-width: 2; stroke-dasharray: 4 3; fill: none; }
+    </style>
+    <marker id="arrowhead-both-start" markerWidth="8" markerHeight="6" refX="1" refY="3" orient="auto">
+      <polygon points="8 0, 0 3, 8 6" fill="#b45309"/>
+    </marker>
+    <marker id="arrowhead-both-end" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+      <polygon points="0 0, 8 3, 0 6" fill="#b45309"/>
+    </marker>
+  </defs>
+
+  <rect x="4" y="4" width="752" height="582" rx="12" class="bg"/>
+  <text x="24" y="38" class="title">German &amp; Japanese Industrial Data Space &amp; PLM Architecture Map</text>
+  <text x="24" y="60" class="subtitle">Interoperating at intermediate semantic, contract, and asset layers rather than merging into one standard</text>
+
+  <!-- Column Headers -->
+  <rect x="24" y="78" width="262" height="48" rx="8" class="col-de-hdr"/>
+  <text x="155" y="100" text-anchor="middle" class="hdr-txt">Europe / Germany (Explicit Boundaries)</text>
+  <text x="155" y="118" text-anchor="middle" class="hdr-sub">Catena-X / Manufacturing-X / Factory-X</text>
+
+  <rect x="304" y="78" width="152" height="48" rx="8" class="col-mid-hdr"/>
+  <text x="380" y="100" text-anchor="middle" class="hdr-txt">Interoperability Layer</text>
+  <text x="380" y="118" text-anchor="middle" class="hdr-sub">Bridge &amp; Shared Layer</text>
+
+  <rect x="474" y="78" width="262" height="48" rx="8" class="col-jp-hdr"/>
+  <text x="605" y="100" text-anchor="middle" class="hdr-txt">Japan (Diversity-Preserving)</text>
+  <text x="605" y="118" text-anchor="middle" class="hdr-sub">IPA ODS (LF Link) / IVI Lean PLM</text>
+
+  <!-- Row 1: Governance & Ecosystem -->
+  <rect x="24" y="140" width="262" height="84" rx="8" class="box-de"/>
+  <text x="36" y="164" class="box-title">Governance &amp; Ecosystem</text>
+  <text x="36" y="186" class="box-body">&#x2022; Eclipse (EDC / Tractus-X / BaSyx)</text>
+  <text x="36" y="206" class="box-body">&#x2022; IDTA / IDSA; driven by PCF &amp; DPP</text>
+
+  <rect x="304" y="140" width="152" height="84" rx="8" class="box-mid"/>
+  <text x="380" y="166" text-anchor="middle" class="box-title">Neutral OSS Base</text>
+  <text x="380" y="188" text-anchor="middle" class="box-body">Eclipse &#x21C4; LF</text>
+  <text x="380" y="208" text-anchor="middle" class="tag">Vendor-neutral</text>
+
+  <rect x="474" y="140" width="262" height="84" rx="8" class="box-jp"/>
+  <text x="486" y="164" class="box-title">Governance &amp; Ecosystem</text>
+  <text x="486" y="186" class="box-body">&#x2022; IPA ODS &#x2192; Linux Foundation link</text>
+  <text x="486" y="206" class="box-body">&#x2022; IVI (Lean PLM), global outreach</text>
+
+  <!-- Row 2: Semantics & Ontology -->
+  <rect x="24" y="238" width="262" height="102" rx="8" class="box-de"/>
+  <text x="36" y="262" class="box-title">Semantic Models &amp; Validation</text>
+  <text x="36" y="284" class="box-body">&#x2022; SAMM (RDF + SHACL validation)</text>
+  <text x="36" y="304" class="box-body">&#x2022; AAS Submodels (standard asset model)</text>
+  <text x="36" y="326" class="tag">Deterministic boundary validation</text>
+
+  <rect x="304" y="238" width="152" height="102" rx="8" class="box-mid"/>
+  <text x="380" y="264" text-anchor="middle" class="box-title">Semantic Bridge</text>
+  <text x="380" y="286" text-anchor="middle" class="box-body">Term mapping</text>
+  <text x="380" y="306" text-anchor="middle" class="box-body">Deterministic check</text>
+  <text x="380" y="328" text-anchor="middle" class="tag">Linking OWA &amp; CWA</text>
+
+  <rect x="474" y="238" width="262" height="102" rx="8" class="box-jp"/>
+  <text x="486" y="262" class="box-title">Semantic Model (Two-Layer)</text>
+  <text x="486" y="284" class="box-body">&#x2022; DPQM: Ontology (OWA) + Data (CWA)</text>
+  <text x="486" y="304" class="box-body">&#x2022; Separates stable structure &amp; meaning</text>
+  <text x="486" y="326" class="tag">Meaning updates don&#x27;t break schema</text>
+
+  <!-- Row 3: Protocol & Connector -->
+  <rect x="24" y="354" width="262" height="94" rx="8" class="box-de"/>
+  <text x="36" y="378" class="box-title">Contracts &amp; Transfer (Control/Data)</text>
+  <text x="36" y="400" class="box-body">&#x2022; DSP + ODRL usage-policy enforcement</text>
+  <text x="36" y="420" class="box-body">&#x2022; Eclipse EDC: splits control &amp; transfer</text>
+  <text x="36" y="438" class="tag">Machine-readable data sovereignty</text>
+
+  <rect x="304" y="354" width="152" height="94" rx="8" class="box-mid"/>
+  <text x="380" y="382" text-anchor="middle" class="box-title">Protocol Link</text>
+  <text x="380" y="404" text-anchor="middle" class="box-body">Usage &amp; contracts</text>
+  <text x="380" y="426" text-anchor="middle" class="tag">IDS-RAM compatible</text>
+
+  <rect x="474" y="354" width="262" height="94" rx="8" class="box-jp"/>
+  <text x="486" y="378" class="box-title">Staged Adoption (ODS-RAM / FDC)</text>
+  <text x="486" y="400" class="box-body">&#x2022; 4 detachable architectural layers</text>
+  <text x="486" y="420" class="box-body">&#x2022; Minimal Yet Viable staged opt-in</text>
+  <text x="486" y="438" class="tag">Adopt only the layers needed</text>
+
+  <!-- Row 4: Enterprise & Shop Floor -->
+  <rect x="24" y="462" width="262" height="104" rx="8" class="box-de"/>
+  <text x="36" y="486" class="box-title">Enterprise Systems &amp; Shop Floor</text>
+  <text x="36" y="508" class="box-body">&#x2022; SAP: links ERP at contract/DSP edge</text>
+  <text x="36" y="528" class="box-body">&#x2022; Siemens: unifies OT/IT via AAS</text>
+  <text x="36" y="550" class="tag">Defines boundaries, not internals</text>
+
+  <rect x="304" y="462" width="152" height="104" rx="8" class="box-mid"/>
+  <text x="380" y="492" text-anchor="middle" class="box-title">Shop-Floor Fit</text>
+  <text x="380" y="516" text-anchor="middle" class="box-body">80% shared zone</text>
+  <text x="380" y="538" text-anchor="middle" class="tag">20% kept internal</text>
+
+  <rect x="474" y="462" width="262" height="104" rx="8" class="box-jp"/>
+  <text x="486" y="486" class="box-title">Shop Floor &amp; PLM (Lean PLM)</text>
+  <text x="486" y="508" class="box-body">&#x2022; Bidirectional BOM, BOP &amp; BOA</text>
+  <text x="486" y="528" class="box-body">&#x2022; Preserves shop-floor capability</text>
+  <text x="486" y="550" class="tag">Built for suriawase (mutual fit)</text>
+
+  <!-- Arrows -->
+  <line x1="286" y1="182" x2="304" y2="182" class="arrow-accent" marker-start="url(#arrowhead-both-start)" marker-end="url(#arrowhead-both-end)"/>
+  <line x1="456" y1="182" x2="474" y2="182" class="arrow-accent" marker-start="url(#arrowhead-both-start)" marker-end="url(#arrowhead-both-end)"/>
+
+  <line x1="286" y1="289" x2="304" y2="289" class="arrow-accent" marker-start="url(#arrowhead-both-start)" marker-end="url(#arrowhead-both-end)"/>
+  <line x1="456" y1="289" x2="474" y2="289" class="arrow-accent" marker-start="url(#arrowhead-both-start)" marker-end="url(#arrowhead-both-end)"/>
+
+  <line x1="286" y1="401" x2="304" y2="401" class="arrow-accent" marker-start="url(#arrowhead-both-start)" marker-end="url(#arrowhead-both-end)"/>
+  <line x1="456" y1="401" x2="474" y2="401" class="arrow-accent" marker-start="url(#arrowhead-both-start)" marker-end="url(#arrowhead-both-end)"/>
+
+  <line x1="286" y1="514" x2="304" y2="514" class="arrow-accent" marker-start="url(#arrowhead-both-start)" marker-end="url(#arrowhead-both-end)"/>
+  <line x1="456" y1="514" x2="474" y2="514" class="arrow-accent" marker-start="url(#arrowhead-both-start)" marker-end="url(#arrowhead-both-end)"/>
+</svg>

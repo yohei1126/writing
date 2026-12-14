@@ -19,12 +19,11 @@ This video walks through all three demos:
 
 Ontographia and Priora are independent open-source tools developed by EdgeSentry, designed to work alongside Open Data Spaces and Lean PLM concepts. They are not official tools of either. They are meant to be used with public specifications such as SAMM (the Semantic Aspect Meta Model) and OWL/Turtle, and with the ideas organized around them.
 
-- **Ontographia** loads an ontology and checks an Intent JSON, the structured data that an LLM or a caller outputs to say what it wants to query, against that ontology. The LLM produces only the Intent JSON. Ontographia checks its vocabulary, types and relationships against the ontology and compiles it deterministically into parameterized Cypher 25; the LLM never writes raw Cypher. An Intent that contains vocabulary missing from the ontology is rejected before compilation.
-- **Priora** is a local CLI that queries a snapshot (a manifest plus Parquet files) collected from public metadata, without running a graph server. Each result row carries the source URL that asserted the relationship, together with any unresolved conflicts.
+- **Ontographia (query side)**: validates the LLM's Intent JSON vocabulary, types and relationships against the ontology, and compiles it deterministically into parameterized Cypher 25; the LLM never writes raw Cypher. An Intent that contains vocabulary missing from the ontology is rejected before compilation.
+- **Priora (snapshot/provenance side)**: verifies and queries public metadata snapshots (a manifest plus Parquet files) locally without running a graph server; each result row carries the source URL that asserted the claim together with any unresolved conflicts.
+- **Relate (execution side)**: Neo4j's lightweight embedded graph database, which is open source and ships a WebAssembly build so the same Cypher runs in a browser tab and in the CLI. For details, see the [Relate site](https://relatedb.ai/) and the [GitHub repository](https://github.com/relatedb/relate).
 
-Graph queries run on Relate, Neo4j's lightweight embedded graph database, which is open source. Relate also ships a WebAssembly build, so the same Cypher runs in a browser tab and in the CLI with no server. For details, see the [Relate site](https://relatedb.ai/) and the [GitHub repository](https://github.com/relatedb/relate).
-
-All three demos can be reproduced in a static browser app (`@edgesentry/ontographia-wasm` with a lazily loaded `@relate/relate-wasm`) and in the local CLI. The browser version of Demo 3 has a mode that uses committed fixtures. It also has a mode that fetches the currently published snapshot directly from `https://snapshots.edgesentry.io` and verifies it.
+All three demos can be reproduced in a static browser app (`@edgesentry/ontographia-wasm` with a lazily loaded `@relate/relate-wasm`) and in the local CLI. The browser version of Demo 3 has a mode that uses committed fixtures. It also has a mode that fetches and verifies the currently published snapshot directly from [the public snapshot endpoint](https://snapshots.edgesentry.io/v1/latest/manifest.json).
 
 ## Demo 1: stopping a query that uses vocabulary the LLM made up
 
@@ -49,7 +48,9 @@ The Aspect Model it reaches (`UASL_AspectModel.ttl`) is not selected by file nam
 
 A valid Intent is compiled into parameterized Cypher 25, executed on Relate, and returns a result table. An Intent that contains the relationship name `landsAt`, which is not in the vocabulary, is rejected before any Cypher is generated, with the structured error `unknown relationship: landsAt`. The CLI stops with exit code 3 (a validation or input error such as a vocabulary mismatch).
 
-![Demo 1: a valid Intent runs, and an Intent with an unknown term is rejected before execution](https://raw.githubusercontent.com/yohei1126/zenn/main/images/2026-12-14-demo1-valid-vs-reject.png)
+![Demo 1: a valid Intent runs, and an Intent with an unknown term is rejected before execution](https://raw.githubusercontent.com/yohei1126/writing/main/images/dataspace/2026-12-14-demo1-valid-vs-reject.png)
+
+*Figure 1: Demo 1 rejecting an Intent with the unknown relationship `landsAt` before any Cypher is generated.*
 
 The demo rejects the unknown term before execution and returns which word is missing from the vocabulary, so the caller can tell an empty result from a wrong query. A layer like this on the side that receives LLM output lets you check query safety separately from the connection specifications of a data space.
 
@@ -69,11 +70,13 @@ org-b graph (SHA-256 verified) ──┘                                        
   * a mapping table with contradictions or duplicates stops with exit 3     QuantityDifference / AbsenceDifference / UnmappedPart
 ```
 
-Two examples from the actual results. `Supergland` exists under the same name in both organization A and organization B. The mapping table has no entry for it, so the tool does not join the two, and reports both as `UnmappedPart`. In the other direction, organization A's `Seed Bin` and organization B's `Seed Container` have different names but are paired in the mapping table, so the tool detects the quantity difference (`1` and `2`) as a `QuantityDifference`. If the mapping table itself contains contradictions or duplicates, the run stops with exit code 3 (a validation or input error such as an inconsistent mapping) before the comparison starts.
+Two examples from the actual results. The same name is not the same part. Different names can be the same part. `Supergland` exists under the same name in both organization A and organization B. The mapping table has no entry for it, so the tool does not join the two, and reports both as `UnmappedPart`. In the other direction, organization A's `Seed Bin` and organization B's `Seed Container` have different names but are paired in the mapping table, so the tool detects the quantity difference (`1` and `2`) as a `QuantityDifference`. If the mapping table itself contains contradictions or duplicates, the run stops with exit code 3 (a validation or input error such as an inconsistent mapping) before the comparison starts.
 
 The CLI (`npm run ods:bom-check:two-org -- --comparison org-a-vs-org-b`) and the browser version share the same JavaScript engine (`cross-org-core.mjs`). Each absence difference (`AbsenceDifference`), quantity difference (`QuantityDifference`) and unmapped part (`UnmappedPart`) comes back with the mapping table row number, the source file paths in both organizations, and the Cypher that was executed.
 
-![Demo 2, Stage 2: result of comparing the BOM/BOP of two organizations](https://raw.githubusercontent.com/yohei1126/zenn/main/images/2026-12-14-demo2-two-org-diff.png)
+![Demo 2, Stage 2: result of comparing the BOM/BOP of two organizations](https://raw.githubusercontent.com/yohei1126/writing/main/images/dataspace/2026-12-14-demo2-two-org-diff.png)
+
+*Figure 2: Demo 2, Stage 2 showing cross-organization BOM/BOP differences with mapping row numbers and source file paths.*
 
 With this method, the databases of the two organizations do not need to be reshaped into one format. Stating the mapping table for the area where they collaborate is enough to extract differences mechanically. The tool's output stops at the fact and the evidence of where the two organizations' documents disagree. Which document is correct is decided by people and business processes.
 
@@ -96,7 +99,9 @@ Demo 3 fetches a Priora-published snapshot of robotics assets (metadata of publi
 
 The result rows include the dataset ID, the license normalized to SPDX form (`Apache-2.0`, or `NOASSERTION` when no license is stated), the URL of the source that asserted the relationship (`asserting_source`), and the IDs of unresolved conflicts (`unresolved_conflict_ids`, or `none`). **Unresolved conflicts are returned with the result instead of being hidden.** Downstream users and agents can then decide whether the data is usable as is, or whether a person should look at the conflict.
 
-![Demo 3: live public snapshot fetched, Web Crypto verification passed, and the in-browser Parquet query result](https://raw.githubusercontent.com/yohei1126/zenn/main/images/2026-12-14-demo3-verified-results.png)
+![Demo 3: live public snapshot fetched, Web Crypto verification passed, and the in-browser Parquet query result](https://raw.githubusercontent.com/yohei1126/writing/main/images/dataspace/2026-12-14-demo3-verified-results.png)
+
+*Figure 3: Demo 3 verifying a live public snapshot via Web Crypto SHA-256 and querying the Parquet files in the browser with provenance.*
 
 In the browser version, enabling "Simulate tamper" reproduces a state where the fetched `nodes.parquet` is modified by one byte in memory. The SHA-256 no longer matches, so the query does not run and no result is shown.
 
@@ -111,7 +116,7 @@ In the browser version, enabling "Simulate tamper" reproduces a state where the 
 
 The Demo 3 browser version has two modes: "Offline Fixture (CI)", which uses committed fixtures, and "Live Public Snapshot (snapshots.edgesentry.io)", which fetches the currently published snapshot. The initial view is Offline Fixture.
 
-When you switch to Live Public Snapshot, the browser first fetches the pointer at `https://snapshots.edgesentry.io/v1/latest/manifest.json` over HTTPS. It then fetches the `manifest.json` that the pointer refers to and the Parquet files: `nodes.parquet`, `edges.parquet`, `conflicts.parquet`, `search-index.parquet` and `skipped.parquet`. Before querying, it computes SHA-256 of each fetched file with the Web Crypto API (`crypto.subtle.digest`) and compares it with the recorded digest. If the digest recorded in the pointer disagrees with `manifest.json`, or if even one file does not match, the query is not run and the result is blocked.
+When you switch to Live Public Snapshot, the browser first fetches [the live pointer manifest](https://snapshots.edgesentry.io/v1/latest/manifest.json) over HTTPS. It then fetches the `manifest.json` that the pointer refers to and the Parquet files: `nodes.parquet`, `edges.parquet`, `conflicts.parquet`, `search-index.parquet` and `skipped.parquet`. Before querying, it computes SHA-256 of each fetched file with the Web Crypto API (`crypto.subtle.digest`) and compares it with the recorded digest. If the digest recorded in the pointer disagrees with `manifest.json`, or if even one file does not match, the query is not run and the result is blocked.
 
 Parquet files that pass verification are queried directly in browser memory. The displayed result table is therefore the result of querying the fetched and verified snapshot in the browser, and it is not an artifact generated at build time. Each row of the table shows `asserting_source`, unresolved conflicts and the license normalized to SPDX form.
 
@@ -121,7 +126,7 @@ In Offline Fixture mode, the browser runs the catalog search and the checksum ve
 
 Open the [Ontographia & Priora — Deterministic Guardrails Demo](https://demo.edgesentry.io/ods/). In Demo 1, run the valid Intent and then the Intent with an unknown term, and compare how they are rejected. In Demo 2, switch between Stage 1 and Stage 2 and confirm that `Supergland` remains as an `UnmappedPart`. In Demo 3, switch to Live Public Snapshot to see the fetch, the verification and the in-browser query results, and enable Simulate tamper to confirm that the result is blocked.
 
-To try your own Intents or a connection to a Discovery Service locally, clone [plm-relate-ontographia-demo](https://github.com/edgesentry/plm-relate-ontographia-demo) and run the CLI scripts below. The steps are in `ods/README.md` of that repository.
+To try your own Intents or a connection to a local ODS L4 Discovery Service container (Stage 2), clone [plm-relate-ontographia-demo](https://github.com/edgesentry/plm-relate-ontographia-demo) and run the CLI scripts below. The steps are in `ods/README.md` of that repository.
 
 ```bash
 # Demo 1: query against SAMM vocabulary, and rejection of unknown terms
@@ -134,7 +139,7 @@ npm run ods:bom-check:two-org -- --comparison org-a-vs-org-b
 npm run ods:priora-query -- --query SO-101 --json
 ```
 
-To use the same mechanism with your own ontology or public data, start from the [Ontographia](https://github.com/edgesentry/ontographia) and [Priora](https://github.com/edgesentry/priora) repositories. Ontographia documentation is at <https://edgesentry.github.io/ontographia/>.
+To use the same mechanism with your own ontology or public data, start from the [Ontographia](https://github.com/edgesentry/ontographia) and [Priora](https://github.com/edgesentry/priora) repositories and the [Ontographia documentation](https://edgesentry.github.io/ontographia/).
 
 ## Links
 
