@@ -6,6 +6,6 @@
     "check:wording": "python3 scripts/check_banned_phrases.py"
   },
   "devDependencies": {
-    "markdownlint-cli2": "^0.24.0"
+    "markdownlint-cli2": "^0.24.2"
   }
 }
