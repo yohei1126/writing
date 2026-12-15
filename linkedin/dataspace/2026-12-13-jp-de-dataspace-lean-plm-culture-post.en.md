@@ -5,7 +5,7 @@ I used that view to compare Germany's Catena-X and Manufacturing-X, the product 
 
 The article covers how the German specifications moved from reference models to an operating stack (EDC, DSP, SAMM), how Japan's DPQM separates data structure from changing meaning, and what I measured with Ontographia: on 200- and 2,000-property ontologies, all 40 deliberately wrong Intents passed static validation.
 
-Article: [LINK TO LINKEDIN ARTICLE]
+Article: https://www.linkedin.com/pulse/ontologies-boundary-constraints-comparing-german-japanese-onishi-job6c/
 Ontographia (independent OSS by EdgeSentry): https://github.com/edgesentry/ontographia
 
 #KnowledgeGraph #Ontology #Neo4j #DataSpaces #Manufacturing #PLM
