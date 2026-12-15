@@ -2,7 +2,7 @@
 title: "Ontologies as Boundary Constraints: Comparing German and Japanese Industrial Data Spaces"
 published: false
 tags: ontology, knowledgegraph, dataspace, manufacturing
-canonical_url: CANONICAL_LINKEDIN_URL
+canonical_url: https://www.linkedin.com/pulse/ontologies-boundary-constraints-comparing-german-japanese-onishi-job6c/
 ---
 
 Connecting manufacturing data in a knowledge graph runs into a limit: accepting nodes and edges freely does not preserve traceability across design, simulation, quality assurance and production. What works is keeping internal diversity while validating meaning and contracts strictly only at the boundary.

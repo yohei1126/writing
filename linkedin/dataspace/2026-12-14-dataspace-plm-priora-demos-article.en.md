@@ -6,7 +6,7 @@ LLMs generating graph queries can invent relationships that do not exist in the 
 
 I built one demo for each problem. They combine two open-source tools developed by EdgeSentry, [Ontographia](https://github.com/edgesentry/ontographia) and [Priora](https://github.com/edgesentry/priora). You can try the [browser demo](https://demo.edgesentry.io/ods/), reproduce the same flow locally with the [CLI demo repository](https://github.com/edgesentry/plm-relate-ontographia-demo), or watch [the walkthrough video](https://youtu.be/crKrPXSYfd8).
 
-[LINK TO ENGLISH ARTICLE 1] (Japanese original: [知識グラフの制約から読み解く日独の産業データ空間](https://zenn.dev/yohei/articles/2026-12-13-jp-de-dataspace-lean-plm-culture)) covers the design these demos implement: an ontology acting as a constraint at the boundary between companies or processes. It also explains Open Data Spaces (the data space initiative of Japan's IPA) and Lean PLM (a lightweight PLM concept from the Japanese consortium IVI). This article stays with what is stopped and what is returned.
+[Ontologies as Boundary Constraints: Comparing German and Japanese Industrial Data Spaces](https://www.linkedin.com/pulse/ontologies-boundary-constraints-comparing-german-japanese-onishi-job6c/) (Japanese original: [知識グラフの制約から読み解く日独の産業データ空間](https://zenn.dev/yohei/articles/2026-12-13-jp-de-dataspace-lean-plm-culture)) covers the design these demos implement: an ontology acting as a constraint at the boundary between companies or processes. It also explains Open Data Spaces (the data space initiative of Japan's IPA) and Lean PLM (a lightweight PLM concept from the Japanese consortium IVI). This article stays with what is stopped and what is returned.
 
 ## What each tool does
 
