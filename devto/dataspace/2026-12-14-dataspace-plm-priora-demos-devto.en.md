@@ -2,7 +2,7 @@
 title: "Three Deterministic Guardrail Demos with Ontographia and Priora: Unknown Terms, Cross-Org BOM Diffs and Verified Snapshots"
 published: false
 tags: neo4j, ontology, knowledgegraph, opensource
-canonical_url: CANONICAL_LINKEDIN_URL
+canonical_url: https://www.linkedin.com/pulse/three-deterministic-guardrail-demos-ontographia-priora-yohei-onishi-pjt0c/
 ---
 
 LLMs generating graph queries can invent relationships that do not exist in the schema. When two organizations compare bills of materials, the same name can refer to different parts, and different names can refer to the same part. A snapshot of public data fetched from outside can be modified in transit or carry an unknown license, and the importing application still uses it without complaint. In all three cases a wrong result is passed downstream without anyone noticing.

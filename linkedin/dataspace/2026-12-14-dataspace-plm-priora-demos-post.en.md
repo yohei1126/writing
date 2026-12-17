@@ -5,7 +5,7 @@ I built three demos that stop these inputs before execution, using two independe
 
 Demo 1 rejects an Intent that uses vocabulary missing from a SAMM model (exit code 3). Demo 2 compares two organizations' bills of materials through an explicit mapping table, with no joining by name. Demo 3 verifies the SHA-256 of a published snapshot before querying it, and returns each result with its license, source URL and unresolved conflicts.
 
-Article with the video: [LINK TO LINKEDIN ARTICLE]
+Article with the video: https://www.linkedin.com/pulse/three-deterministic-guardrail-demos-ontographia-priora-yohei-onishi-pjt0c/
 Ontographia: https://github.com/edgesentry/ontographia
 Priora: https://github.com/edgesentry/priora
 
